@@ -3,6 +3,8 @@
 An [axidps](https://github.com/darkharasho/axidps) plugin that shows who in your squad has
 stability and aegis right now, and warns you when your group loses its stability mid-fight.
 
+![Stab Watch: two subgroups, each member with a stability bar and an aegis dot, and a red count for a group with no stability](media/window.png)
+
 ## What it does
 
 - **Stab Watch** lists your subgroup. Each member gets:
