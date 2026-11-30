@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<script src="/_sdk/axidps.js"></script>
+<script src="watch.js"></script>
+<style>
+  body { padding: 4px 6px 6px; width: 250px; box-sizing: border-box; }
+  .g { margin-top: 4px; }
+  .gh { display: flex; justify-content: space-between; color: var(--title); font-weight: 600; padding: 2px 2px 3px;
+    border-bottom: var(--bw) solid var(--line); margin-bottom: 2px; }
+  .gh span { font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .gh.none span.s { color: var(--bad); font-weight: 600; }
+  .m { display: grid; grid-template-columns: 16px 1fr 58px 12px; gap: 6px; align-items: center; height: calc(var(--rh) - 4px); }
+  .m img { width: 16px; height: 16px; }
+  .m .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m.me .n { color: var(--title); font-weight: 600; }
+  .m.away, .m.dead { opacity: .45; }
+  .bar { position: relative; height: 12px; border-radius: var(--rs); background: var(--raise); overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+  .bar b { position: absolute; right: 3px; top: -1px; font-size: 10px; font-weight: 600; color: var(--text);
+    font-variant-numeric: tabular-nums; }
+  .bar.zero { background: var(--bad); opacity: .35; }
+  .ae { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--line-hi); box-sizing: border-box; }
+  .ae.on { background: #56b4e9; border-color: #56b4e9; }
+  .empty { color: var(--dim); padding: 4px 2px; }
+</style>
+<div id="out"><p class="empty">Waiting for combat data…</p></div>
+<script>
+  "use strict";
+  const W = window.stabWatch.create();
+  const esc = s => axidps.esc(String(s ?? ""));
+  let settings = {}, game = null, squad = null, gotCombat = false;
+
+  const inCombat = () => !!((game && game.combat) || (squad && squad.fight && squad.fight.active));
+  const modeOk = () => !settings["wvw-only"] || (game && game.mode === "wvw");
+
+  function render() {
+    const out = document.getElementById("out");
+    const set = html => { if (out._html !== html) { out._html = html; out.innerHTML = html; } };
+    if (!modeOk()) { set(`<p class="empty">Shows in WvW only (its settings).</p>`); return; }
+    if (!squad || !squad.members || squad.members.length < 2) {
+      set(`<p class="empty">Join a squad or party to watch its boons.</p>`);
+      return;
+    }
+    if (!gotCombat) { set(`<p class="empty">Waiting for combat data…</p>`); return; }
+    const v = W.view(Date.now());
+    const html = v.groups.map(g => {
+      const rows = g.members.map(m => {
+        const s = Math.min(1, m.stab / 10000);
+        const icon = axidps.specIcon ? axidps.specIcon(m.spec) : "";
+        return `<div class="m${m.me ? " me" : ""}${m.here ? "" : " away"}${m.dead ? " dead" : ""}">` +
+          (icon ? `<img src="${esc(icon)}" alt="">` : `<span></span>`) +
+          `<span class="n">${esc(m.name || m.account)}</span>` +
+          `<div class="bar${m.stab > 0 ? "" : " zero"}" data-tip="Stability: ${m.stab > 0 ? (m.stab / 1000).toFixed(1) + " s left" : "none"}">` +
+          `<i style="width:${(s * 100).toFixed(0)}%"></i><b>${m.stab > 0 ? (m.stab / 1000).toFixed(m.stab < 10000 ? 1 : 0) : ""}</b></div>` +
+          `<span class="ae${m.aegis > 0 ? " on" : ""}" data-tip="Aegis${m.aegis > 0 ? "" : ": none"}"></span></div>`;
+      }).join("");
+      return `<div class="g"><div class="gh${g.stab === 0 && g.size > 0 ? " none" : ""}">Group ${esc(g.group)}` +
+        `<span><span class="s">${g.stab}/${g.size} stab</span> · ${g.aegis}/${g.size} aegis</span></div>${rows}</div>`;
+    }).join("");
+    // Drawn again only when something shows differently, so tooltips and the size hold still.
+    set(html);
+  }
+
+  function tick() {
+    if (gotCombat && modeOk() && settings.warn !== false) {
+      const w = W.warn(Date.now(), inCombat());
+      if (w) {
+        if (axidps.toast) axidps.toast(w, "bad");
+        if (settings.sound && axidps.sound) axidps.sound("alert");
+      }
+    }
+    render();
+  }
+
+  axidps.on("settings", s => {
+    settings = s || {};
+    W.setAll(settings.show === "All groups");
+    render();
+  });
+  axidps.on("game", g => { game = g; });
+  axidps.on("squad", s => { squad = s; W.squad(s); });
+  axidps.on("combat", b => { gotCombat = true; W.push(b, Date.now()); });
+  axidps.ready(() => {
+    const ev = axidps.events || [];
+    if (!ev.includes("combat") || !ev.includes("squad")) {
+      document.getElementById("out").innerHTML = `<p class="empty">Needs a newer axidps.</p>`;
+      return;
+    }
+    setInterval(tick, 250);
+  });
+</script>
