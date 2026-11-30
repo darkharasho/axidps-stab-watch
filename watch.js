@@ -50,11 +50,17 @@
       setAll(on) { all = !!on; },
       push(batch, local) {
         if (!batch || typeof batch !== "object") return;
+        // Agent ids are reused: an id that is now someone else is no longer that squad mate.
         for (const [id, a] of Object.entries(batch.agents || {})) {
           if (a && a.kind === "squad" && a.account) accountOf.set(Number(id), a.account);
+          else accountOf.delete(Number(id));
         }
         for (const e of Array.isArray(batch.events) ? batch.events : []) {
-          if (typeof e.t === "number" && e.t > lastT) lastT = e.t;
+          if (typeof e.t === "number") {
+            // Core restarted (its clock went back): the old expiries mean nothing now.
+            if (e.t < lastT - 60000) { byAccount.clear(); covered = false; lastT = e.t; }
+            if (e.t > lastT) lastT = e.t;
+          }
           const who = e.type === "state" ? e.src : e.dst;
           const acc = accountOf.get(who);
           if (!acc) continue;

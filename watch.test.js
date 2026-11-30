@@ -102,3 +102,22 @@ test("no_squad", () => {
   w.squad(null);
   assert.deepStrictEqual(w.view(0).groups, []);
 });
+
+test("core_restart_resets", () => {
+  const w = W.create();
+  w.squad(SQUAD);
+  w.push(batch([buff(900000, 2, 1122, 5000)]), 0);
+  w.push(batch([buff(1000, 1, 1122, 5000)]), 0);
+  const g = grp(w.view(0), 2);
+  assert.strictEqual(g.members.find(m => m.account === ":Me.1").stab, 5000, "the new clock counts");
+  assert.strictEqual(g.members.find(m => m.account === ":Ann.2").stab, 0, "the old session is gone");
+});
+
+test("reused_agent_ids_are_forgotten", () => {
+  const w = W.create();
+  w.squad(SQUAD);
+  w.push(batch([buff(1000, 2, 1122, 1000)]), 0);
+  // Agent 2 is now an NPC: its boons are not Ann's.
+  w.push({events: [buff(3000, 2, 1122, 9000)], agents: {2: {kind: "npc", name: "Guard"}}, skills: {}, missed: 0}, 0);
+  assert.strictEqual(grp(w.view(0), 2).members.find(m => m.account === ":Ann.2").stab, 0);
+});
