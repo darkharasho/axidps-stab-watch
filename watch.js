@@ -6,13 +6,15 @@
   const STAB = 1122, AEGIS = 743;
   const ENDLESS_MS = 60000;
   const WARN_GAP_MS = 10000;
+  // The host stops sending the squad to a closed window: older than this, it may be stale.
+  const SQUAD_STALE_MS = 3000;
 
   // `local` arguments are the page's own clock (Date.now()); combat times are core's (`t`).
   function create(opts) {
     let all = !!(opts && opts.all);
     const byAccount = new Map();   // account -> {stab, aegis} expiry in core ms
     const accountOf = new Map();   // agent id -> account (squad members only)
-    let squad = null;
+    let squad = null, squadAt = null;
     let lastT = 0, localAt = 0;
     let covered = false, lastWarn = -Infinity;
 
@@ -46,7 +48,11 @@
     }
 
     return {
-      squad(feed) { squad = feed && typeof feed === "object" ? feed : null; },
+      // `local`: when it came (the page's clock); without it the squad never goes stale.
+      squad(feed, local) {
+        squad = feed && typeof feed === "object" ? feed : null;
+        squadAt = typeof local === "number" ? local : null;
+      },
       setAll(on) { all = !!on; },
       push(batch, local) {
         if (!batch || typeof batch !== "object") return;
@@ -79,8 +85,10 @@
       },
       view(local) { return {groups: groupsOf(local)}; },
       // A warning to show now, or null: your group (2+ near you) went from some stability to none,
-      // in combat, at most once every 10 s.
+      // in combat, at most once every 10 s. Never from a squad that stopped coming (window closed):
+      // its group and boons may be old.
       warn(local, inCombat) {
+        if (squadAt !== null && local - squadAt > SQUAD_STALE_MS) { covered = false; return null; }
         const wasAll = all;
         all = false;
         const g = groupsOf(local).find(x => x.mine);

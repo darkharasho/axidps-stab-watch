@@ -78,7 +78,7 @@
     render();
   });
   axidps.on("game", g => { game = g; });
-  axidps.on("squad", s => { squad = s; W.squad(s); });
+  axidps.on("squad", s => { squad = s; W.squad(s, Date.now()); });
   axidps.on("combat", b => { gotCombat = true; W.push(b, Date.now()); });
   axidps.ready(() => {
     const ev = axidps.events || [];

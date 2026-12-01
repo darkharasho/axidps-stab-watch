@@ -121,3 +121,17 @@ test("reused_agent_ids_are_forgotten", () => {
   w.push({events: [buff(3000, 2, 1122, 9000)], agents: {2: {kind: "npc", name: "Guard"}}, skills: {}, missed: 0}, 0);
   assert.strictEqual(grp(w.view(0), 2).members.find(m => m.account === ":Ann.2").stab, 0);
 });
+
+test("no_warning_from_a_squad_that_stopped_coming", () => {
+  // The window closed: the host stops sending the squad, so its group may be an old one.
+  const w = W.create();
+  w.squad(SQUAD, 0);
+  w.push(batch([buff(1000, 2, 1122, 3000)]), 0);
+  assert.strictEqual(w.warn(0, true), null, "covered");
+  assert.strictEqual(w.warn(4000, true), null, "the squad is 4 s old");
+  w.squad(SQUAD, 4500);
+  w.push(batch([buff(5000, 2, 1122, 1000)]), 5000);
+  w.warn(5000, true);
+  w.squad(SQUAD, 7000);
+  assert.strictEqual(w.warn(7000, true), "Group 2 has no stability", "fresh again: it warns");
+});
