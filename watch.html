@@ -31,12 +31,10 @@
   let settings = {}, game = null, squad = null, gotCombat = false;
 
   const inCombat = () => !!((game && game.combat) || (squad && squad.fight && squad.fight.active));
-  const modeOk = () => !settings["wvw-only"] || (game && game.mode === "wvw");
 
   function render() {
     const out = document.getElementById("out");
     const set = html => { if (out._html !== html) { out._html = html; out.innerHTML = html; } };
-    if (!modeOk()) { set(`<p class="empty">Shows in WvW only (its settings).</p>`); return; }
     if (!squad || !squad.members || squad.members.length < 2) {
       set(`<p class="empty">Join a squad or party to watch its boons.</p>`);
       return;
@@ -62,7 +60,7 @@
   }
 
   function tick() {
-    if (gotCombat && modeOk() && settings.warn !== false) {
+    if (gotCombat && settings.warn !== false) {
       const w = W.warn(Date.now(), inCombat());
       if (w) {
         if (axidps.toast) axidps.toast(w, "bad");

@@ -17,11 +17,13 @@ stability and aegis right now, and warns you when your group loses its stability
 
 ### Settings
 
+The window starts set to **Only in WvW** (its page in the hub, axidps 1.2.4 or later); switch
+that off to see it everywhere.
+
 In the plugin's cog in the hub:
 - **Show:** my group, or all groups (for commanders).
 - **Warn when my group loses stability:** on by default.
 - **Warning sound:** off by default.
-- **WvW only:** show nothing outside WvW.
 
 Stability is shown as time left, not stacks. axidps sees each application with its duration and
 each removal, not the stack count.
