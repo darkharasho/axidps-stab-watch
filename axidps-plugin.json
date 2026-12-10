@@ -1,18 +1,13 @@
 {
   "id": "darkharasho.stab-watch",
   "name": "Stab Watch",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "author": "darkharasho",
   "api": 1,
-  "permissions": ["combat", "squad", "game"],
+  "permissions": ["combat", "squad"],
   "windows": [
     {"id": "watch", "title": "Stab Watch", "entry": "watch.html", "open": true, "place": "beside-meter", "wvw": true,
-     "description": "who in your group has stability and aegis now",
-     "icon": "shield",
-     "settings": [
-       {"key": "show", "type": "choice", "label": "Show", "options": ["My group", "All groups"], "default": "My group"},
-       {"key": "warn", "type": "toggle", "label": "Warn when my group loses stability", "default": true},
-       {"key": "sound", "type": "toggle", "label": "Warning sound", "default": false}
-     ]}
+     "description": "who in your subgroup has stability and aegis now",
+     "icon": "shield"}
   ]
 }

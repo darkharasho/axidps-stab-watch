@@ -6,13 +6,11 @@ let html = fs.readFileSync(path.join(dir, "watch.html"), "utf8");
 const stub = `<script>
 const H = {}; const T = Date.now();
 window.axidps = {on(t, f) { (H[t] = H[t] || []).push(f); }, ready(f) { setTimeout(() => { f(); feed(); }, 0); },
-  events: ["combat", "squad", "game"], esc: s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),
+  events: ["combat", "squad"], esc: s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),
   specIcon: () => "", toast() {}, sound() {}, window: {}};
 const emit = (t, v) => (H[t] || []).forEach(f => f(v));
 function feed() {
   const m = (a, g, o) => Object.assign({name: a.slice(1, a.indexOf(".")), account: a, prof: 1, spec: "Firebrand", group: g, here: true, state: "up"}, o);
-  emit("settings", {show: "All groups"});
-  emit("game", {combat: true, mode: "wvw"});
   emit("squad", {members: [m(":Rin Ashfall.1", 1, {me: true}), m(":Jo.2", 1, {spec: "Scourge"}), m(":Kael.3", 1, {spec: "Herald"}),
     m(":Mira.4", 1, {spec: "Spellbreaker"}), m(":Tov.5", 1, {spec: "Tempest", here: false}),
     m(":Ash.6", 2), m(":Bex.7", 2, {spec: "Reaper"}), m(":Cal.8", 2, {spec: "Willbender"})], fight: {active: true}});
